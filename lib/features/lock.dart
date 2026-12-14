@@ -140,9 +140,9 @@ class _LockGateState extends ConsumerState<LockGate>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) external = false;
+    if (state == AppLifecycleState.resumed) coveredByOther = false;
     if (state == AppLifecycleState.paused &&
-        !external &&
+        !coveredByOther &&
         (ref.read(settingsProvider)['pin']?.isNotEmpty ?? false)) {
       setState(() => _locked = true);
     }
@@ -150,7 +150,7 @@ class _LockGateState extends ConsumerState<LockGate>
 
   Future<void> _biometric() async {
     final reason = context.tr('unlock');
-    external = true;
+    coveredByOther = true;
     try {
       final ok = await LocalAuthentication().authenticate(
         localizedReason: reason,
@@ -160,7 +160,7 @@ class _LockGateState extends ConsumerState<LockGate>
     } catch (_) {
       // No biometrics available: the PIN still works.
     }
-    external = false;
+    coveredByOther = false;
   }
 
   @override

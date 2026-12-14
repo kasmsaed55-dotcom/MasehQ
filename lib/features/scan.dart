@@ -17,7 +17,7 @@ Future<void> scan(BuildContext context, WidgetRef ref,
   final size = ref.read(settingsProvider)['pageSize'] ?? 'A4';
   final documents = ref.read(documentsProvider.notifier);
   try {
-    external = true;
+    coveredByOther = true;
     final images = await CunningDocumentScanner.getPictures(
       noOfPages: idSheet ? 2 : 50,
       isGalleryImportAllowed: true,

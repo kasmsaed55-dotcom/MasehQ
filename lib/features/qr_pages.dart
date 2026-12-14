@@ -66,7 +66,7 @@ class _QrMakePageState extends State<QrMakePage> {
               height: 250),
         ),
       ));
-    external = true;
+    coveredByOther = true;
     await Printing.sharePdf(bytes: await doc.save(), filename: 'qr.pdf');
   }
 

@@ -17,7 +17,7 @@ class ToolsPage extends ConsumerWidget {
   /// Imports one PDF, or merges several in the order they were picked.
   Future<void> _import(BuildContext context, WidgetRef ref,
       {required bool merge}) async {
-    external = true;
+    coveredByOther = true;
     final picked = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['pdf'],

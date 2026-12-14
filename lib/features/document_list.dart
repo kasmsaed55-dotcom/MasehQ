@@ -132,7 +132,7 @@ class DocumentList extends ConsumerWidget {
       case 'images':
         await runBusy(context, () async => shareFiles(await rasterize(file)));
       case 'share':
-        external = true;
+        coveredByOther = true;
         await Printing.sharePdf(
           bytes: await file.readAsBytes(),
           filename: '${d.name.replaceAll(RegExp(r'[/\\:*?"<>|]'), '-')}.pdf',

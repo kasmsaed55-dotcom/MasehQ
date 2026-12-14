@@ -13,10 +13,10 @@ import '../data/pdf_builder.dart';
 
 /// True while another activity (camera, picker, share sheet) covers the app,
 /// so that coming back from it does not trigger the lock screen.
-bool external = false;
+bool coveredByOther = false;
 
 Future<void> shareFiles(List<String> paths) async {
-  external = true;
+  coveredByOther = true;
   await Share.shareXFiles([for (final path in paths) XFile(path)]);
 }
 
