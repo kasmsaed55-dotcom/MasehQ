@@ -1,20 +1,42 @@
-name: Build APK
+name: Build
 on: [push, workflow_dispatch]
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.9
-      - run: gradle assembleDebug --no-daemon
-      - run: cp app/build/outputs/apk/debug/app-debug.apk MasehQ.apk
+        with: {distribution: temurin, java-version: 17}
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: 3.27.4, channel: stable}
+      - run: flutter create --platforms=android,ios --org com.qasim --project-name q_scanner_pro .
+      - run: python3 tool/configure.py
+      - run: flutter pub get
+      - run: dart run flutter_launcher_icons
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build apk --release
+      - run: flutter build appbundle --release
+      - run: cp build/app/outputs/flutter-apk/app-release.apk Q-Scanner-Pro.apk
       - uses: actions/upload-artifact@v4
-        with:
-          name: MasehQ
-          path: MasehQ.apk
+        with: {name: Q-Scanner-Pro-APK, path: Q-Scanner-Pro.apk}
+      - uses: actions/upload-artifact@v4
+        with: {name: Q-Scanner-Pro-AAB, path: build/app/outputs/bundle/release/app-release.aab}
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: 3.27.4, channel: stable}
+      - run: flutter create --platforms=ios --org com.qasim --project-name q_scanner_pro .
+      - run: |
+          python3 - <<'PY'
+          import pathlib, plistlib
+          p = pathlib.Path('ios/Runner/Info.plist'); d = plistlib.loads(p.read_bytes())
+          d['CFBundleDisplayName'] = 'Q-Scanner Pro'
+          d['NSCameraUsageDescription'] = 'Camera is used to scan documents'
+          d['NSPhotoLibraryUsageDescription'] = 'Import document photos'
+          p.write_bytes(plistlib.dumps(d))
+          PY
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
