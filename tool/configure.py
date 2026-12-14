@@ -13,3 +13,11 @@ data['CFBundleDisplayName'] = 'Q-Scanner Pro'
 data['NSCameraUsageDescription'] = 'الكاميرا تستخدم لمسح المستندات'
 data['NSPhotoLibraryUsageDescription'] = 'لاستيراد صور المستندات'
 plist.write_bytes(plistlib.dumps(data))
+
+# The ML Kit document scanner requires Android 6 (API 23).
+gradle = next(p for p in map(pathlib.Path, ('android/app/build.gradle.kts',
+                                            'android/app/build.gradle')) if p.exists())
+text, count = re.subn(r'(minSdk(?:Version)?\s*=?\s*)flutter\.minSdkVersion', r'\g<1>23',
+                      gradle.read_text())
+assert count == 1, 'minSdk line not found'
+gradle.write_text(text)
