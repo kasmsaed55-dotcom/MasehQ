@@ -39,3 +39,13 @@ text, count = re.subn(r'(org\.jetbrains\.kotlin\.android"\)?\s+version\s+")[^"]+
                       r'\g<1>2.1.0', settings.read_text())
 assert count == 1, 'Kotlin version line not found'
 settings.write_text(text)
+
+# The camera libraries need a newer Android Gradle plugin and Gradle.
+text, count = re.subn(r'(com\.android\.application"\)?\s+version\s+")[^"]+',
+                      r'\g<1>8.7.3', settings.read_text())
+assert count == 1, 'Android plugin version line not found'
+settings.write_text(text)
+wrapper = pathlib.Path('android/gradle/wrapper/gradle-wrapper.properties')
+text, count = re.subn(r'gradle-[\d.]+-(all|bin)\.zip', r'gradle-8.9-\1.zip', wrapper.read_text())
+assert count == 1, 'Gradle version line not found'
+wrapper.write_text(text)
