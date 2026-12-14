@@ -20,9 +20,9 @@ jobs:
       - run: dart run flutter_launcher_icons
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
-      - run: flutter build apk --release
+      - run: flutter build apk --release --split-per-abi
       - run: flutter build appbundle --release
-      - run: cp build/app/outputs/flutter-apk/app-release.apk Q-Scanner-Pro.apk
+      - run: cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk Q-Scanner-Pro.apk
       - name: Publish APK to the apk branch
         run: |
           mkdir out && cp Q-Scanner-Pro.apk out/ && cd out
