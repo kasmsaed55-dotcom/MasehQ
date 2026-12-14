@@ -9,6 +9,7 @@ class Document {
     required this.created,
     this.favorite = false,
     this.deleted = false,
+    this.text = '',
   });
 
   final int? id;
@@ -24,6 +25,9 @@ class Document {
   final bool favorite;
   final bool deleted;
 
+  /// Recognised text, used for content search.
+  final String text;
+
   Map<String, Object?> toMap() => {
         'id': id,
         'name': name,
@@ -34,6 +38,7 @@ class Document {
         'created': created.millisecondsSinceEpoch,
         'favorite': favorite ? 1 : 0,
         'deleted': deleted ? 1 : 0,
+        'text': text,
       };
 
   factory Document.fromMap(Map<String, Object?> m) => Document(
@@ -46,9 +51,11 @@ class Document {
         created: DateTime.fromMillisecondsSinceEpoch(m['created'] as int),
         favorite: m['favorite'] == 1,
         deleted: m['deleted'] == 1,
+        text: m['text'] as String? ?? '',
       );
 
-  Document copyWith({String? name, bool? favorite, bool? deleted}) => Document(
+  Document copyWith(
+          {String? name, bool? favorite, bool? deleted, String? text}) => Document(
         id: id,
         name: name ?? this.name,
         file: file,
@@ -58,5 +65,6 @@ class Document {
         created: created,
         favorite: favorite ?? this.favorite,
         deleted: deleted ?? this.deleted,
+        text: text ?? this.text,
       );
 }

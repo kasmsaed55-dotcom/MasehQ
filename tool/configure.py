@@ -12,7 +12,17 @@ data = plistlib.loads(plist.read_bytes())
 data['CFBundleDisplayName'] = 'Q-Scanner Pro'
 data['NSCameraUsageDescription'] = 'الكاميرا تستخدم لمسح المستندات'
 data['NSPhotoLibraryUsageDescription'] = 'لاستيراد صور المستندات'
+data['NSFaceIDUsageDescription'] = 'لفتح التطبيق'
 plist.write_bytes(plistlib.dumps(data))
+
+# Biometrics need a FragmentActivity.
+activity = next(pathlib.Path('android/app/src/main/kotlin').rglob('MainActivity.kt'))
+activity.write_text(activity.read_text().replace('FlutterActivity', 'FlutterFragmentActivity'))
+manifest.write_text(manifest.read_text().replace(
+    '<application',
+    '<uses-permission android:name="android.permission.CAMERA"/>\n'
+    '    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n'
+    '    <application', 1))
 
 # The ML Kit document scanner requires Android 6 (API 23).
 gradle = next(p for p in map(pathlib.Path, ('android/app/build.gradle.kts',

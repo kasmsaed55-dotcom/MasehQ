@@ -16,6 +16,12 @@ jobs:
         with: {flutter-version: 3.27.4, channel: stable}
       - run: flutter create --platforms=android,ios --org com.qasim --project-name q_scanner_pro .
       - run: python3 tool/configure.py
+      - name: Download OCR language data
+        run: |
+          mkdir -p assets/tessdata
+          for l in ara eng; do
+            curl -fsSL -o assets/tessdata/$l.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/main/$l.traineddata
+          done
       - run: flutter pub get
       - run: dart run flutter_launcher_icons
       - run: flutter analyze --no-fatal-infos
@@ -49,5 +55,6 @@ jobs:
           d['NSPhotoLibraryUsageDescription'] = 'Import document photos'
           p.write_bytes(plistlib.dumps(d))
           PY
+      - run: mkdir -p assets/tessdata
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign

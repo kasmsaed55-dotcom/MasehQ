@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers.dart';
 import '../core/strings.dart';
 import '../data/pdf_builder.dart';
+import 'common.dart';
 
 Future<void> scan(BuildContext context, WidgetRef ref,
     {bool idSheet = false}) async {
@@ -16,6 +17,7 @@ Future<void> scan(BuildContext context, WidgetRef ref,
   final size = ref.read(settingsProvider)['pageSize'] ?? 'A4';
   final documents = ref.read(documentsProvider.notifier);
   try {
+    external = true;
     final images = await CunningDocumentScanner.getPictures(
       noOfPages: idSheet ? 2 : 50,
       isGalleryImportAllowed: true,

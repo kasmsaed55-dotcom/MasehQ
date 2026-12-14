@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:q_scanner_pro/core/strings.dart';
 import 'package:q_scanner_pro/domain/document.dart';
+import 'package:q_scanner_pro/features/lock.dart';
 
 void main() {
   test('document survives a database round trip', () {
@@ -20,5 +21,12 @@ void main() {
     for (final v in strings.values) {
       expect(v.length, 2);
     }
+  });
+
+  test('PIN is stored sealed and verified', () {
+    final stored = sealPin('1234');
+    expect(stored.contains('1234:'), isFalse);
+    expect(checkPin('1234', stored), isTrue);
+    expect(checkPin('4321', stored), isFalse);
   });
 }

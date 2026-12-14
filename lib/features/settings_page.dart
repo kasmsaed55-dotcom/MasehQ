@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/providers.dart';
 import '../core/strings.dart';
 import '../data/pdf_builder.dart';
+import 'lock.dart';
 
 const accents = <String, Color>{
   'blue': Color(0xFF1456C8),
@@ -55,7 +56,20 @@ class SettingsPage extends ConsumerWidget {
             ),
         ]),
       ),
-      ListTile(title: Text(context.tr('version')), trailing: const Text('1.0.0')),
+      SwitchListTile(
+        title: Text(context.tr('lock')),
+        value: settings['pin']?.isNotEmpty ?? false,
+        onChanged: (on) async {
+          if (!on) {
+            await notifier.set('pin', '');
+            return;
+          }
+          final pin = await Navigator.of(context).push<String>(
+              MaterialPageRoute(builder: (_) => const NewPinPage()));
+          if (pin != null) await notifier.set('pin', pin);
+        },
+      ),
+      ListTile(title: Text(context.tr('version')), trailing: const Text('1.1.0')),
     ]);
   }
 }

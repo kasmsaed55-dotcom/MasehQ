@@ -6,6 +6,7 @@ import '../core/strings.dart';
 import 'document_list.dart';
 import 'scan.dart';
 import 'settings_page.dart';
+import 'tools_page.dart';
 
 class Shell extends ConsumerStatefulWidget {
   const Shell({super.key});
@@ -73,24 +74,13 @@ class _ShellState extends ConsumerState<Shell> {
                 grid: _grid,
                 filter: (d) =>
                     !d.deleted &&
-                    d.name.toLowerCase().contains(_query.toLowerCase()),
+                    '${d.name}\n${d.text}'
+                        .toLowerCase()
+                        .contains(_query.toLowerCase()),
               ),
             ),
           ]),
-        3 => ListView(children: [
-            ListTile(
-              leading: const Icon(Icons.badge_outlined),
-              title: Text(context.tr('idSheet')),
-              subtitle: Text(context.tr('idHint')),
-              onTap: () => _scan(idSheet: true),
-            ),
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                  '${context.tr('soon')}: ${context.tr('soonList')}'),
-            ),
-          ]),
+        3 => ToolsPage(onIdSheet: () => _scan(idSheet: true)),
         4 => const SettingsPage(),
         _ => _home(context),
       },

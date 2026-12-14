@@ -18,14 +18,17 @@ class Repository {
     final dir = await Directory(p.join(base.path, 'docs')).create(recursive: true);
     final db = await openDatabase(
       p.join(base.path, 'qscanner.db'),
-      version: 1,
+      version: 2,
+      onUpgrade: (db, from, _) async {
+        if (from < 2) await db.execute("ALTER TABLE documents ADD COLUMN text TEXT NOT NULL DEFAULT ''");
+      },
       onCreate: (db, _) async {
         await db.execute(
           'CREATE TABLE documents(id INTEGER PRIMARY KEY AUTOINCREMENT,'
           ' name TEXT NOT NULL, file TEXT NOT NULL, thumb TEXT NOT NULL,'
           ' pages INTEGER NOT NULL, size INTEGER NOT NULL,'
           ' created INTEGER NOT NULL, favorite INTEGER NOT NULL,'
-          ' deleted INTEGER NOT NULL)',
+          " deleted INTEGER NOT NULL, text TEXT NOT NULL DEFAULT '')",
         );
         await db.execute(
           'CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)',

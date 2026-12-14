@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/providers.dart';
 import 'data/repository.dart';
+import 'features/lock.dart';
 import 'features/settings_page.dart';
 import 'features/shell.dart';
 
@@ -47,6 +48,7 @@ class App extends ConsumerWidget {
         'dark' => ThemeMode.dark,
         _ => ThemeMode.system,
       },
+      builder: (_, child) => LockGate(child: child!),
       home: const Shell(),
     );
   }

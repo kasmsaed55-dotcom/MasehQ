@@ -5,6 +5,9 @@ import 'package:printing/printing.dart';
 import '../core/providers.dart';
 import '../core/strings.dart';
 import '../domain/document.dart';
+import 'common.dart';
+import 'ocr_page.dart';
+import 'pages_page.dart';
 
 class DocumentList extends ConsumerWidget {
   const DocumentList({super.key, required this.filter, this.grid = false});
@@ -102,13 +105,14 @@ class DocumentList extends ConsumerWidget {
     final file = ref.read(repositoryProvider).fileOf(d.file);
     final action = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
       builder: (sheet) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final key in d.deleted
                 ? ['restore', 'purge']
-                : ['share', 'rename', 'favorite', 'delete'])
+                : ['share', 'edit', 'ocr', 'images', 'rename', 'favorite', 'delete'])
               ListTile(
                 title: Text(context.tr(key)),
                 onTap: () => Navigator.pop(sheet, key),
@@ -119,7 +123,16 @@ class DocumentList extends ConsumerWidget {
     );
     if (action == null || !context.mounted) return;
     switch (action) {
+      case 'edit':
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => PagesPage(document: d)));
+      case 'ocr':
+        await Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => OcrPage(document: d)));
+      case 'images':
+        await runBusy(context, () async => shareFiles(await rasterize(file)));
       case 'share':
+        external = true;
         await Printing.sharePdf(
           bytes: await file.readAsBytes(),
           filename: '${d.name.replaceAll(RegExp(r'[/\\:*?"<>|]'), '-')}.pdf',
