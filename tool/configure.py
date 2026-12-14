@@ -49,3 +49,7 @@ wrapper = pathlib.Path('android/gradle/wrapper/gradle-wrapper.properties')
 text, count = re.subn(r'gradle-[\d.]+-(all|bin)\.zip', r'gradle-8.9-\1.zip', wrapper.read_text())
 assert count == 1, 'Gradle version line not found'
 wrapper.write_text(text)
+
+# Compress native libraries so the APK stays small enough to send directly.
+gradle.write_text(gradle.read_text()
+                  + '\nandroid { packaging { jniLibs { useLegacyPackaging = true } } }\n')
