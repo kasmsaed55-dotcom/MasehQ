@@ -31,3 +31,11 @@ text, count = re.subn(r'(minSdk(?:Version)?\s*=?\s*)flutter\.minSdkVersion', r'\
                       gradle.read_text())
 assert count == 1, 'minSdk line not found'
 gradle.write_text(text)
+
+# Newer plugins need a newer Kotlin than the Flutter template provides.
+settings = next(p for p in map(pathlib.Path, ('android/settings.gradle.kts',
+                                              'android/settings.gradle')) if p.exists())
+text, count = re.subn(r'(org\.jetbrains\.kotlin\.android"\)?\s+version\s+")[^"]+',
+                      r'\g<1>2.1.0', settings.read_text())
+assert count == 1, 'Kotlin version line not found'
+settings.write_text(text)
